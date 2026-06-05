@@ -6,11 +6,12 @@ import { ActivityIndicator, View } from 'react-native';
 import { supabase } from './src/lib/supabase';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { GameScreen } from './src/screens/GameScreen';
+import { LevelSelectScreen } from './src/screens/LevelSelectScreen';
 
 const Stack = createStackNavigator();
 
 export default function App() {
-  const [session, setSession] = useState(undefined); // undefined = yükleniyor
+  const [session, setSession] = useState(undefined);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -32,11 +33,10 @@ export default function App() {
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {session ? (
-          <Stack.Screen
-            name="Game"
-            component={GameScreen}
-            initialParams={{ puzzleId: '44f96121-a787-4fe7-b65b-1c1dbe1306b2' }}
-          />
+          <>
+            <Stack.Screen name="LevelSelect" component={LevelSelectScreen} />
+            <Stack.Screen name="Game" component={GameScreen} />
+          </>
         ) : (
           <Stack.Screen name="Auth" component={AuthScreen} />
         )}

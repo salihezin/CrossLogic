@@ -106,19 +106,20 @@ export const useGameStore = create((set, get) => ({
     let next = { ...cells };
 
     if (current === null) {
-      // check koymak istiyoruz — satır/sütunda başka check var mı?
+      // null → cross
+      next[key] = 'cross';
+    } else if (current === 'cross') {
+      // cross → check (constraint kontrolü)
       if (hasCheckInRow(cells, cat, row, puzzle.grid_size) ||
-          hasCheckInCol(cells, cat, col, puzzle.grid_size)) {
-        // check koyamayız, direkt cross'a geç
-        next[key] = 'cross';
+        hasCheckInCol(cells, cat, col, puzzle.grid_size)) {
+        next[key] = null; // check koyamayız, null'a dön
       } else {
         next[key] = 'check';
         next = applyAutoConstraints(next, cat, row, col, puzzle.grid_size);
       }
-    } else if (current === 'check') {
-      // check → cross (auto constraint'leri geri al)
-      next[key] = 'cross';
-      // auto eklenen cross'ları temizle (sadece null'a dön, başkası koymuşsa dokunma)
+    } else {
+      // check → null (auto constraint'leri temizle)
+      next[key] = null;
       for (let c = 0; c < puzzle.grid_size; c++) {
         if (c !== col) {
           const k = `${cat}_${row}_${c}`;
@@ -131,9 +132,6 @@ export const useGameStore = create((set, get) => ({
           if (next[k] === 'cross') next[k] = null;
         }
       }
-    } else {
-      // cross → null
-      next[key] = null;
     }
 
     set({ cells: next });
